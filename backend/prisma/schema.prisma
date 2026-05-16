@@ -1,0 +1,223 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Experience {
+  id              String            @id @default(uuid())
+  userId          String
+  status          ExperienceStatus @default(APPROVED)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  aptiQuestions   Int
+  codingQuestions Int
+  companyName     String
+  description     String            @db.Text
+  user            User              @relation(fields: [userId], references: [id], map: "Experience_userId_fkey")
+
+  @@index([userId], map: "Experience_userId_fkey")
+  @@map("experience")
+}
+
+model Leaderboard {
+  id                     String   @id @default(uuid())
+  testId                 String
+  userId                 String
+  rank                   Int
+  score                  Int
+  leaderboardGeneratedAt DateTime @default(now())
+  test                   Test     @relation(fields: [testId], references: [id], onDelete: Cascade, map: "Leaderboard_testId_fkey")
+  user                   User     @relation(fields: [userId], references: [id], map: "Leaderboard_userId_fkey")
+
+  @@index([testId], map: "Leaderboard_testId_fkey")
+  @@index([userId], map: "Leaderboard_userId_fkey")
+  @@map("leaderboard")
+}
+
+model Question {
+  id              String              @id @default(uuid())
+  type            QuestionType
+  description     String              @db.Text
+  options         Json?
+  correctAnswer   String?
+  sampleTestCases Json?
+  hiddenTestCases Json?
+  marks           Int                 @default(1)
+  difficulty      QuestionDifficulty @default(MEDIUM)
+  tags            String?
+  duration        Int?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  questionAttempts QuestionAttempt[]
+  practiceSolves   PracticeSolve[]
+  tests            Test[]              @relation("questiontotest")
+
+  @@map("question")
+}
+
+model QuestionAttempt {
+  id             String      @id @default(uuid())
+  attemptId      String
+  questionId     String
+  selectedOption String?
+  code           String?     @db.Text
+  language       String?
+  marksObtained  Int         @default(0)
+  status         String?
+  output         String?     @db.Text
+  executionTime  Float?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  testAttempt    TestAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade, map: "QuestionAttempt_attemptId_fkey")
+  question       Question    @relation(fields: [questionId], references: [id], map: "QuestionAttempt_questionId_fkey")
+
+  @@unique([attemptId, questionId], map: "QuestionAttempt_attemptId_questionId_key")
+  @@index([questionId], map: "QuestionAttempt_questionId_fkey")
+  @@map("questionattempt")
+}
+
+model RatingHistory {
+  id             String   @id @default(uuid())
+  userId         String
+  testId         String
+  codingRating   Int
+  aptitudeRating Int
+  combinedRating Int
+  createdAt      DateTime @default(now())
+  test           Test     @relation(fields: [testId], references: [id], map: "RatingHistory_testId_fkey")
+  user           User     @relation(fields: [userId], references: [id], map: "RatingHistory_userId_fkey")
+
+  @@index([testId], map: "RatingHistory_testId_fkey")
+  @@index([userId], map: "RatingHistory_userId_fkey")
+  @@map("ratinghistory")
+}
+
+model StudyMaterial {
+  id            String             @id @default(uuid())
+  title         String
+  type          StudyMaterialType
+  cloudinaryUrl String
+  companyTag    String?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  @@map("studymaterial")
+}
+
+model Test {
+  id               String          @id @default(uuid())
+  title            String
+  type             TestType
+  startTime        DateTime
+  endTime          DateTime
+  duration         Int
+  aptitudeDuration Int?
+  perQuestionTime  Int?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  leaderboards      Leaderboard[]
+  ratingHistories    RatingHistory[]
+  testAttempts      TestAttempt[]
+  questions         Question[]      @relation("questiontotest")
+
+  @@map("test")
+}
+
+model TestAttempt {
+  id              String             @id @default(uuid())
+  userId          String
+  testId          String
+  startTime       DateTime           @default(now())
+  endTime         DateTime?
+  submittedAt     DateTime?
+  evaluatedAt     DateTime?
+  totalScore      Int                @default(0)
+  timeTaken       Int                @default(0)
+  status          TestAttemptStatus @default(NOT_STARTED)
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  questionAttempts QuestionAttempt[]
+  test            Test               @relation(fields: [testId], references: [id], onDelete: Cascade, map: "TestAttempt_testId_fkey")
+  user            User               @relation(fields: [userId], references: [id], map: "TestAttempt_userId_fkey")
+
+  @@unique([userId, testId], map: "TestAttempt_userId_testId_key")
+  @@index([testId], map: "TestAttempt_testId_fkey")
+  @@map("testattempt")
+}
+
+model User {
+  id             String          @id @default(uuid())
+  name           String
+  email          String          @unique(map: "User_email_key")
+  password       String
+  role           UserRole        @default(STUDENT)
+  codingRating   Int             @default(0)
+  aptitudeRating Int             @default(0)
+  combinedRating Int             @default(0)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  experiences     Experience[]
+  leaderboards    Leaderboard[]
+  ratingHistories  RatingHistory[]
+  testAttempts    TestAttempt[]
+  practiceSolves  PracticeSolve[]
+
+  @@map("user")
+}
+
+enum QuestionType {
+  CODING
+  APTITUDE
+}
+
+enum StudyMaterialType {
+  PDF
+  IMAGE
+  URL
+}
+
+enum ExperienceStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum TestType {
+  CODING
+  APTITUDE
+  COMBINED
+}
+
+enum UserRole {
+  ADMIN
+  STUDENT
+}
+
+enum QuestionDifficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum TestAttemptStatus {
+  NOT_STARTED
+  ONGOING
+  SUBMITTED
+  EVALUATED
+}
+
+model PracticeSolve {
+  id         String   @id @default(uuid())
+  userId     String
+  questionId String
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id])
+  question   Question @relation(fields: [questionId], references: [id])
+
+  @@unique([userId, questionId])
+  @@map("practicesolve")
+}

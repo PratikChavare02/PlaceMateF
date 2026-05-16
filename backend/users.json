@@ -1,0 +1,20 @@
+[
+  {
+    "id": "1518def6-e516-495a-9c06-0973f836b3dd",
+    "name": "admin",
+    "email": "admin@gmail.com",
+    "password": "$2a$10$KKDMkcxvqUPdx9QFRmDDwu4cBD0jxHf7piJEgWjKtYQyxzyfPCHAq",
+    "role": "ADMIN",
+    "createdAt": "2026-04-08T07:46:02.179Z",
+    "updatedAt": "2026-04-08T07:46:02.179Z"
+  },
+  {
+    "id": "543ce5d3-d083-4dd2-8e88-f94e19dedde3",
+    "name": "abc",
+    "email": "abc@gmail.com",
+    "password": "$2a$10$2dZjYpYRSKAR4dpfi96DjelmOYmiIuqH1zcJNJrySF6QNOHWNRDkC",
+    "role": "STUDENT",
+    "createdAt": "2026-04-08T07:38:13.918Z",
+    "updatedAt": "2026-04-08T07:38:13.918Z"
+  }
+]

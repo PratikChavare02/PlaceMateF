@@ -1,0 +1,13 @@
+[
+  {
+    "id": "2a54ef4f-84f8-41a1-81bb-70cfdf687349",
+    "title": "abc",
+    "type": "APTITUDE",
+    "startTime": "2026-04-08T09:14:36.154Z",
+    "endTime": "2026-04-08T10:14:36.154Z",
+    "duration": 60,
+    "perQuestionTime": null,
+    "createdAt": "2026-04-08T09:14:36.262Z",
+    "updatedAt": "2026-04-08T09:14:36.262Z"
+  }
+]
